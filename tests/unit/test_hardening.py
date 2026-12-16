@@ -143,3 +143,16 @@ def test_suite_ids_rule_for_live_judged_cases_is_written_in_live_md():
     ids = [ln.split("id:")[1].strip() for ln in SUITE.read_text().splitlines() if "- id:" in ln]
     assert f"--only {','.join(ids[:4])} " in live
     assert "--timeout 400" in live and "one aeh process at a time" in live.lower()
+
+
+# m4 / m12: README limits name what was not seen live; no claim of a run that did not happen
+
+
+def test_readme_limits_name_the_unverified_items():
+    readme = (SUITE.parent.parent / "README.md").read_text()
+    limits = readme.split("## Failure modes and limits", 1)[1].split("\n## ", 1)[0]
+    assert "`--system-prompt`" in limits and "**not seen live**" in limits
+    assert "Bearer auth" in limits and "action SHAs" in limits
+    assert "process list" in limits
+    assert "The CLI adds its own system prompt" not in readme
+    assert "runs were made under a subscription" not in readme
