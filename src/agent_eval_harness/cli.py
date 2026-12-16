@@ -33,7 +33,7 @@ from .providers import (
     get_provider,
 )
 from .report import write_report
-from .results import ResultsError, raw_value, totals
+from .results import RAW_KEYS, ResultsError, raw_value, totals
 from .runner import EnvelopeLog, RunError, grade_run, run_suite, utc_now
 from .targets import make_target
 
@@ -349,7 +349,7 @@ def cmd_demo(args: argparse.Namespace) -> int:
 
 
 def cmd_results_row(args: argparse.Namespace) -> int:
-    print(raw_value(args.raw))
+    print(raw_value(args.raw, args.key))
     return 0
 
 
@@ -438,6 +438,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("results-row", help="print the docs/RESULTS.md value a raw file backs")
     p.add_argument("raw", type=Path)
+    p.add_argument(
+        "--key",
+        choices=RAW_KEYS,
+        help="value of a run other than its pass rate: rules-only pass rate, p50 / p95 latency ms, "
+        "judge pass verdicts over judged rows",
+    )
     p.set_defaults(func=cmd_results_row)
 
     p = sub.add_parser("demo", help="offline demo: fake runs of prompt v1 and v2, report, gate")

@@ -213,20 +213,79 @@ def write_rows(path: Path, rows: list[dict[str, Any]]) -> None:
     os.replace(tmp, path)
 
 
-def raw_value(path: Path) -> str:
+RAW_KEYS = ("rules-only", "p50", "p95", "judged")
+
+
+def _ms(v: float | None) -> str:
+    if v is None:
+        raise ResultsError("no latency in the rows")
+    return f"{v:.0f}" if float(v).is_integer() else f"{v:.1f}"
+
+
+def _jsonl(path: Path, text: str) -> list[dict[str, Any]]:
+    out = []
+    for n, line in enumerate(text.splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            obj = json.loads(line)
+        except ValueError as exc:
+            raise ResultsError(f"{path.name}:{n}: not JSON") from exc
+        if not isinstance(obj, dict):
+            raise ResultsError(f"{path.name}:{n}: not a JSON object")
+        out.append(obj)
+    return out
+
+
+def raw_value(path: Path, key: str | None = None) -> str:
     """The RESULTS.md value a raw file backs: `passed/expected` of a run (expected = the ids in
     its run.json, so a missing case counts as not passed), `N` of a pytest log's `N passed`
-    line, or the code of a saved `gate exit: N` line."""
+    line, or the code of a saved `gate exit: N` line.
+
+    Also: `agreed/rows` of a calibration.jsonl and the calls used of a calls.jsonl counter
+    (call lines - refund lines). `key` on a run: `rules-only` (pass rate with judge and human
+    verdicts left out), `p50` / `p95` (latency ms), `judged` (judge pass verdicts / judged rows).
+    """
     import re
 
     path = Path(path)
+    if key is not None and key not in RAW_KEYS:
+        raise ResultsError(f"unknown key {key!r} (one of {', '.join(RAW_KEYS)})")
     if path.is_dir() or path.name == RESULTS:
-        t = totals(load_rows(path), expected_ids(path))
+        rows = load_rows(path)
+        if key == "rules-only":
+            rows = [{**r, "judge": None, "human": None} for r in rows]
+        t = totals(rows, expected_ids(path))
+        if key == "p50":
+            return _ms(t.latency_p50_ms)
+        if key == "p95":
+            return _ms(t.latency_p95_ms)
+        if key == "judged":
+            judged = [r for r in rows if r.get("judge")]
+            if not judged:
+                raise ResultsError(f"{path.name}: no judged row")
+            ok = sum(1 for r in judged if r["judge"].get("verdict") == "pass")
+            return f"{ok}/{len(judged)}"
         return f"{t.passed}/{t.cases}"
+    if key is not None:
+        raise ResultsError(f"key {key!r} needs a run dir or {RESULTS}")
     try:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
         raise ResultsError(f"cannot read {path.name}: {type(exc).__name__}") from exc
+    if path.name == "calibration.jsonl":
+        rows = _jsonl(path, text)
+        if not rows:
+            raise ResultsError(f"{path.name}: no row")
+        agreed = sum(
+            1
+            for r in rows
+            if isinstance(r.get("judge"), dict) and r["judge"].get("verdict") == r.get("label")
+        )
+        return f"{agreed}/{len(rows)}"
+    if path.name == "calls.jsonl":
+        lines = _jsonl(path, text)
+        return str(sum(-1 if r.get("kind") == "refund" else 1 for r in lines))
     m = re.search(r"^(\d+) passed\b", text, re.M) or re.search(r"\b(\d+) passed in ", text)
     if m:
         return m.group(1)
