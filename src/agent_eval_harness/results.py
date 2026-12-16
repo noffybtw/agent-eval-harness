@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .providers.base import scrub
+
 RESULTS = "results.jsonl"
 STATUSES = ("pass", "fail", "error")
 
@@ -197,7 +199,8 @@ def load_rows(run: Path) -> list[dict[str, Any]]:
 
 
 def dump_row(row: dict[str, Any]) -> str:
-    return json.dumps(row, ensure_ascii=False, sort_keys=True)
+    """One stored line; e-mail addresses masked (`scrub`)."""
+    return json.dumps(scrub(row), ensure_ascii=False, sort_keys=True)
 
 
 def append_row(path: Path, row: dict[str, Any]) -> None:

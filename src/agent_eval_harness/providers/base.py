@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import copy
 import fcntl
+import html
 import json
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -40,20 +42,68 @@ PLACEHOLDERS = {
 }
 
 
+# An e-mail address in any stored text (the CLI passes the account's login e-mail to the model, and
+# an answer can quote it) becomes this placeholder, which is not an e-mail shape itself.
+EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}")
+EMAIL_PLACEHOLDER = "<email>"
+# The same in JSON source text: an escape (\n, \u00e9) is skipped whole, so its last letter never
+# starts an address; the result decodes to what `scrub` gives on the decoded value.
+_EMAIL_IN_SOURCE = re.compile(r"\\u[0-9A-Fa-f]{4}|\\.|(" + EMAIL.pattern + ")")
+
+
+def mask_emails(text: str) -> str:
+    return EMAIL.sub(EMAIL_PLACEHOLDER, text)
+
+
 def scrub(envelope: Any) -> Any:
-    """A copy of a raw envelope with every `session_id` / `uuid` value replaced (any depth)."""
+    """A copy of a raw envelope, row or recording: every `session_id` / `uuid` value replaced and
+    every e-mail address in a string masked (any depth)."""
     out = copy.deepcopy(envelope)
+    if isinstance(out, str):
+        return mask_emails(out)
     todo = [out]
     while todo:
         item = todo.pop()
         if isinstance(item, dict):
-            for key in item:
-                if key in PLACEHOLDERS and item[key] is not None:
+            for key, value in item.items():
+                if key in PLACEHOLDERS and value is not None:
                     item[key] = PLACEHOLDERS[key]
-            todo.extend(item.values())
+                elif isinstance(value, str):
+                    item[key] = mask_emails(value)
+                else:
+                    todo.append(value)
         elif isinstance(item, list):
-            todo.extend(item)
+            for i, value in enumerate(item):
+                if isinstance(value, str):
+                    item[i] = mask_emails(value)
+                else:
+                    todo.append(value)
     return out
+
+
+def scrub_source(text: str, placeholder: str = EMAIL_PLACEHOLDER) -> str:
+    """`scrub`'s e-mail mask on stored text (JSON, JSON lines, HTML), everything else unchanged."""
+    return _EMAIL_IN_SOURCE.sub(lambda m: placeholder if m.group(1) else m.group(0), text)
+
+
+def scrub_dir(root: Path) -> list[Path]:
+    """Mask the e-mail addresses in every UTF-8 file under an existing run dir, in place (refresh
+    by overwrite). Files without an address are not written. Returns the files changed."""
+    changed = []
+    for path in sorted(Path(root).rglob("*")):
+        if not path.is_file() or path.is_symlink():
+            continue
+        try:
+            text = path.read_bytes().decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        # in HTML the placeholder is written escaped, as the report writes it from a masked row
+        mask = html.escape(EMAIL_PLACEHOLDER) if path.suffix == ".html" else EMAIL_PLACEHOLDER
+        new = scrub_source(text, mask)
+        if new != text:
+            path.write_bytes(new.encode("utf-8"))
+            changed.append(path)
+    return changed
 
 
 @dataclass(frozen=True)

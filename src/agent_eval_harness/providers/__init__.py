@@ -16,6 +16,7 @@ from .base import (
     StopRun,
     parse_result,
     scrub,
+    scrub_dir,
 )
 from .claude_cli import MODEL as CLI_MODEL
 from .claude_cli import ClaudeCliProvider
@@ -41,6 +42,7 @@ __all__ = [
     "StopRun",
     "parse_result",
     "scrub",
+    "scrub_dir",
 ]
 
 PROVIDERS = ("fake", "replay", "claude-cli", "anthropic", "openai")

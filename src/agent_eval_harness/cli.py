@@ -1,4 +1,5 @@
-"""Command line: `aeh run | grade | report | diff | gate | human | calibrate | preflight | demo`.
+"""Command line: `aeh run | grade | report | diff | gate | human | calibrate | preflight | demo |
+scrub`.
 
 Exit codes: 0 done (diff: no change for the worse; gate: passed), 1 quality gate failed, diff
 found a regression or a missing case, or a command stopped (live-call cap reached, error
@@ -31,6 +32,8 @@ from .providers import (
     Recorder,
     StopRun,
     get_provider,
+    scrub,
+    scrub_dir,
 )
 from .report import write_report
 from .results import RAW_KEYS, ResultsError, raw_value, totals
@@ -248,7 +251,7 @@ def cmd_calibrate(args: argparse.Namespace) -> int:
 
     def save(rows: list[dict]) -> None:
         tmp = out.with_name(out.name + ".new")
-        tmp.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows), "utf-8")
+        tmp.write_text("".join(json.dumps(scrub(r), sort_keys=True) + "\n" for r in rows), "utf-8")
         tmp.replace(out)
 
     res = calibrate(
@@ -348,6 +351,17 @@ def cmd_demo(args: argparse.Namespace) -> int:
     return 0 if (same, drop) == (0, 1) else 1
 
 
+def cmd_scrub(args: argparse.Namespace) -> int:
+    """Offline: mask the e-mail addresses in the files of an existing run dir, in place."""
+    if not args.dir.is_dir():
+        raise ResultsError(f"{args.dir} is not a directory")
+    changed = scrub_dir(args.dir)
+    for path in changed:
+        print(f"masked: {path.relative_to(args.dir)}")
+    print(f"{len(changed)} file(s) changed")
+    return 0
+
+
 def cmd_results_row(args: argparse.Namespace) -> int:
     print(raw_value(args.raw, args.key))
     return 0
@@ -445,6 +459,10 @@ def build_parser() -> argparse.ArgumentParser:
         "judge pass verdicts over judged rows",
     )
     p.set_defaults(func=cmd_results_row)
+
+    p = sub.add_parser("scrub", help="offline: mask e-mail addresses in a run dir, in place")
+    p.add_argument("dir", type=Path)
+    p.set_defaults(func=cmd_scrub)
 
     p = sub.add_parser("demo", help="offline demo: fake runs of prompt v1 and v2, report, gate")
     p.add_argument("--out", type=Path, default=Path("results/tmp/demo"))
