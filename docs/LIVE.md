@@ -1,7 +1,13 @@
-# Live measurement (part two, not run yet)
+# Live measurement (part two, run on 2026-12-16)
 
-Nothing in this file has been run. It is the plan for the live run through the Claude Code CLI;
-results will be added to docs/RESULTS.md as new rows with their raw files under results/.
+The plan below was run once on 2026-12-16 (04:09 to 04:14 UTC), as written, from a fresh clone
+of commit 90aaad0: 57 calls of the cap of 60, no retry, no stop, every command exited 0. The
+results are rows R7 to R16 of docs/RESULTS.md (environment E2); the raw files, the command log
+(run-log.txt), the rules-only gate output and the recordings are in results/20261216-live/.
+The stored files were masked after the run with `aeh scrub results/20261216-live`: the CLI
+passed the account's login e-mail to the model, two v1 answers quoted it, and every e-mail
+address in those files is now `<email>` (nine files; nothing else changed, no status changed).
+The plan text below is kept as it was before the run.
 
 ## Budget plan
 The cap in docs/RESULTS.md ("Live-call budget") covers every call below. All commands share one

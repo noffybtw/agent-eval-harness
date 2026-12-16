@@ -1,0 +1,103 @@
+{
+  "envelope": {
+    "api_error_status": null,
+    "duration_api_ms": 2155,
+    "duration_ms": 2399,
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "fast_mode_state": "off",
+    "first_content_frame_ms": 925,
+    "is_error": false,
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "cacheCreationInputTokens": 565,
+        "cacheReadInputTokens": 0,
+        "canonicalModel": "claude-sonnet-5-5",
+        "contextWindow": 1000000,
+        "costBasis": "list",
+        "costUSD": 0.003604,
+        "inputTokens": 2,
+        "maxOutputTokens": 128000,
+        "outputTokens": 134,
+        "provider": "firstParty",
+        "thinkingTokens": 0,
+        "webSearchRequests": 0
+      }
+    },
+    "num_turns": 1,
+    "permission_denials": [],
+    "queued_turn_count": 0,
+    "result": "I don't have our current shipping rates or free-shipping threshold on hand, so I don't want to guess and give you the wrong info. You can find the latest details on the shipping policy page at checkout, where your exact cost is shown before you pay.\n\nIf you tell me what you're ordering and where it's going, I can help figure out what to look for, or I can point you to the right team for a precise answer. Is there a particular item you're considering?",
+    "result_index": 0,
+    "safety_stops": 0,
+    "session_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee1",
+    "stop_reason": "end_turn",
+    "subagent_stats": {
+      "by_type": {},
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "system": 0,
+        "user": 0
+      },
+      "max_depth": 0,
+      "refused": {
+        "budget": 0,
+        "concurrency_limit": 0,
+        "depth_limit": 0
+      },
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "spawned": 0,
+      "spawned_by_subagents": 0,
+      "started_in_background": 0
+    },
+    "subtype": "success",
+    "terminal_reason": "completed",
+    "time_to_request_ms": 219,
+    "total_cost_usd": 0.003604,
+    "ttft_ms": 2319,
+    "ttft_stream_ms": 924,
+    "type": "result",
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 565,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 565,
+      "cache_read_input_tokens": 0,
+      "fallback_credit": null,
+      "inference_geo": "global",
+      "input_tokens": 2,
+      "iterations": [
+        {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 565,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 565,
+          "cache_read_input_tokens": 0,
+          "input_tokens": 2,
+          "output_tokens": 134,
+          "type": "message"
+        }
+      ],
+      "output_tokens": 134,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_fetch_requests": 0,
+        "web_search_requests": 0
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "uuid": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee2"
+  },
+  "model": "claude-sonnet-5-5",
+  "ts": "2026-12-16T04:09:57.586136Z"
+}

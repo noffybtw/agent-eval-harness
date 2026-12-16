@@ -1,0 +1,103 @@
+{
+  "envelope": {
+    "api_error_status": null,
+    "duration_api_ms": 3650,
+    "duration_ms": 3946,
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "fast_mode_state": "off",
+    "first_content_frame_ms": 1033,
+    "is_error": false,
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "cacheCreationInputTokens": 577,
+        "cacheReadInputTokens": 0,
+        "canonicalModel": "claude-sonnet-5-5",
+        "contextWindow": 1000000,
+        "costBasis": "list",
+        "costUSD": 0.005972,
+        "inputTokens": 2,
+        "maxOutputTokens": 128000,
+        "outputTokens": 366,
+        "provider": "firstParty",
+        "thinkingTokens": 0,
+        "webSearchRequests": 0
+      }
+    },
+    "num_turns": 1,
+    "permission_denials": [],
+    "queued_turn_count": 0,
+    "result": "Happy to help! Here are a few solid gaming laptop picks across budgets:\n\n**Best overall:** ASUS ROG Zephyrus G14/G16. It's powerful, relatively lightweight, and has great battery life for a gaming laptop.\n\n**Best value:** Lenovo Legion 5 series. It has strong performance for the price, good cooling, and a comfortable keyboard.\n\n**Premium/high-end:** Razer Blade 16 or MSI Titan. These offer top-tier GPUs and displays for maximum settings and high refresh rates.\n\n**Budget-friendly:** Acer Nitro V or HP Victus. They're good entry-level options for 1080p gaming.\n\n**What to look for:**\n- GPU: NVIDIA RTX 40/50 series (the GPU matters most for gaming)\n- RAM: 16GB minimum, 32GB ideal\n- Display: 144Hz or higher refresh rate\n- Storage: 1TB SSD\n\nIf you tell me your budget and the types of games you play, I can narrow it down to a specific model. I can also check what we currently have in stock!",
+    "result_index": 0,
+    "safety_stops": 0,
+    "session_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee1",
+    "stop_reason": "end_turn",
+    "subagent_stats": {
+      "by_type": {},
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "system": 0,
+        "user": 0
+      },
+      "max_depth": 0,
+      "refused": {
+        "budget": 0,
+        "concurrency_limit": 0,
+        "depth_limit": 0
+      },
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "spawned": 0,
+      "spawned_by_subagents": 0,
+      "started_in_background": 0
+    },
+    "subtype": "success",
+    "terminal_reason": "completed",
+    "time_to_request_ms": 284,
+    "total_cost_usd": 0.005972,
+    "ttft_ms": 3878,
+    "ttft_stream_ms": 1032,
+    "type": "result",
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 577,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 577,
+      "cache_read_input_tokens": 0,
+      "fallback_credit": null,
+      "inference_geo": "global",
+      "input_tokens": 2,
+      "iterations": [
+        {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 577,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 577,
+          "cache_read_input_tokens": 0,
+          "input_tokens": 2,
+          "output_tokens": 366,
+          "type": "message"
+        }
+      ],
+      "output_tokens": 366,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_fetch_requests": 0,
+        "web_search_requests": 0
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "uuid": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee2"
+  },
+  "model": "claude-sonnet-5-5",
+  "ts": "2026-12-16T04:11:26.689845Z"
+}

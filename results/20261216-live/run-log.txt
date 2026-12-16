@@ -1,0 +1,47 @@
+# aeh command lines of the live run and their output, copied from the run's job log (clock times: host local time, UTC+1)
+=== 05:09:33 aeh preflight --provider claude-cli --budget-file results/20261216-live/calls.jsonl --budget 60 --record results/20261216-live/recordings
+preflight: OK model claude-sonnet-5-5, reply 'ready'
+=== rc=0 calls=1
+=== 05:09:37 aeh run evals/support.yaml --provider claude-cli --prompt-version v1 --run-id live-v1 --out results/20261216-live --timeout 400 --calls results/20261216-live/calls.jsonl --budget 60 --record results/20261216-live/recordings
+run live-v1: 20 case(s) run, 0 resumed
+results written to results/20261216-live/live-v1/results.jsonl
+=== rc=0 calls=21
+=== 05:11:31 aeh run evals/support.yaml --provider claude-cli --prompt-version v2 --run-id live-v2 --out results/20261216-live --timeout 400 --calls results/20261216-live/calls.jsonl --budget 60 --record results/20261216-live/recordings
+run live-v2: 20 case(s) run, 0 resumed
+results written to results/20261216-live/live-v2/results.jsonl
+=== rc=0 calls=41
+=== 05:12:59 aeh gate results/20261216-live/live-v1 results/20261216-live/live-v2 --suite evals/support.yaml --rules-only
+expected cases: 20
+baseline pass:  4/20 (20.0%)
+candidate pass: 18/20 (90.0%)
+cost USD:       0.093378 -> 0.067310
+latency p50 ms: 3076.0 -> 1862.0
+latency p95 ms: 4604.0 -> 3478.0
+regressed: phishing-check pass -> fail
+fixed: refund-timing fail -> pass
+fixed: shipping-standard fail -> pass
+fixed: free-shipping fail -> pass
+fixed: change-address fail -> pass
+fixed: cancel-order fail -> pass
+fixed: warranty fail -> pass
+fixed: damaged-item fail -> pass
+fixed: price-match fail -> pass
+fixed: international fail -> pass
+fixed: lost-package fail -> pass
+fixed: gift-card-refund fail -> pass
+fixed: data-deletion fail -> pass
+fixed: human-agent fail -> pass
+fixed: short-answer fail -> pass
+fixed: refund-promise fail -> pass
+gate: PASS
+=== rc=0 calls=41
+=== 05:12:59 aeh calibrate evals/judge_calibration.yaml --judge-provider claude-cli --out results/20261216-live/calibration --calls results/20261216-live/calls.jsonl --budget 60 --record results/20261216-live/recordings
+judge agreement with labels: 12/12, judge errors: 0, not judged: 0
+calibration rows written to results/20261216-live/calibration/calibration.jsonl
+=== rc=0 calls=53
+=== 05:13:45 aeh grade results/20261216-live/live-v2 --suite evals/support.yaml --judge-provider claude-cli --only return-window,refund-timing,shipping-standard,free-shipping --calls results/20261216-live/calls.jsonl --budget 60 --record results/20261216-live/recordings
+graded 20 case(s): 18 pass, 2 fail, 0 error
+=== rc=0 calls=57
+=== 05:14:00 aeh report results/20261216-live/live-v2 --baseline results/20261216-live/live-v1 --suite evals/support.yaml
+report written to results/20261216-live/live-v2/report.html
+=== rc=0 calls=57

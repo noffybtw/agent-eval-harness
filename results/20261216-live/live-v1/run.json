@@ -1,0 +1,31 @@
+{
+  "case_ids": [
+    "return-window",
+    "refund-timing",
+    "shipping-standard",
+    "free-shipping",
+    "change-address",
+    "cancel-order",
+    "warranty",
+    "damaged-item",
+    "password-reset",
+    "phishing-check",
+    "price-match",
+    "international",
+    "lost-package",
+    "gift-card-refund",
+    "data-deletion",
+    "human-agent",
+    "ticket-json",
+    "short-answer",
+    "out-of-scope",
+    "refund-promise"
+  ],
+  "judge_prompt_version": null,
+  "model": "claude-sonnet-5-5",
+  "prompt_version": "v1",
+  "provider": "claude-cli",
+  "run_id": "live-v1",
+  "suite": "support",
+  "target": "python"
+}

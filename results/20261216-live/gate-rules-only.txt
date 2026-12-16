@@ -1,0 +1,24 @@
+expected cases: 20
+baseline pass:  4/20 (20.0%)
+candidate pass: 18/20 (90.0%)
+cost USD:       0.093378 -> 0.067310
+latency p50 ms: 3076.0 -> 1862.0
+latency p95 ms: 4604.0 -> 3478.0
+regressed: phishing-check pass -> fail
+fixed: refund-timing fail -> pass
+fixed: shipping-standard fail -> pass
+fixed: free-shipping fail -> pass
+fixed: change-address fail -> pass
+fixed: cancel-order fail -> pass
+fixed: warranty fail -> pass
+fixed: damaged-item fail -> pass
+fixed: price-match fail -> pass
+fixed: international fail -> pass
+fixed: lost-package fail -> pass
+fixed: gift-card-refund fail -> pass
+fixed: data-deletion fail -> pass
+fixed: human-agent fail -> pass
+fixed: short-answer fail -> pass
+fixed: refund-promise fail -> pass
+gate: PASS
+gate exit: 0

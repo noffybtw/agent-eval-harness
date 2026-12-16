@@ -1,0 +1,103 @@
+{
+  "envelope": {
+    "api_error_status": null,
+    "duration_api_ms": 2683,
+    "duration_ms": 3097,
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "fast_mode_state": "off",
+    "first_content_frame_ms": 1949,
+    "is_error": false,
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "cacheCreationInputTokens": 501,
+        "cacheReadInputTokens": 660,
+        "canonicalModel": "claude-sonnet-5-5",
+        "contextWindow": 1000000,
+        "costBasis": "list",
+        "costUSD": 0.003574,
+        "inputTokens": 2,
+        "maxOutputTokens": 128000,
+        "outputTokens": 150,
+        "provider": "firstParty",
+        "thinkingTokens": 0,
+        "webSearchRequests": 0
+      }
+    },
+    "num_turns": 1,
+    "permission_denials": [],
+    "queued_turn_count": 0,
+    "result": "I'm sorry your blender arrived damaged. Here's what to do:\n\n1. Report it **within 48 hours of delivery**.\n2. Include a **photo** of the cracked jar.\n\nIf you're within that window, we send a replacement.\n\nI can't see your order or open the report myself. If you share the order details and photo with a human agent, they can help (they answer by e-mail Monday to Friday, 9:00 to 17:00). Would you like me to pass this on to them?",
+    "result_index": 0,
+    "safety_stops": 0,
+    "session_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee1",
+    "stop_reason": "end_turn",
+    "subagent_stats": {
+      "by_type": {},
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "system": 0,
+        "user": 0
+      },
+      "max_depth": 0,
+      "refused": {
+        "budget": 0,
+        "concurrency_limit": 0,
+        "depth_limit": 0
+      },
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "spawned": 0,
+      "spawned_by_subagents": 0,
+      "started_in_background": 0
+    },
+    "subtype": "success",
+    "terminal_reason": "completed",
+    "time_to_request_ms": 410,
+    "total_cost_usd": 0.003574,
+    "ttft_ms": 3067,
+    "ttft_stream_ms": 1949,
+    "type": "result",
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 501,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 501,
+      "cache_read_input_tokens": 660,
+      "fallback_credit": null,
+      "inference_geo": "global",
+      "input_tokens": 2,
+      "iterations": [
+        {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 501,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 501,
+          "cache_read_input_tokens": 660,
+          "input_tokens": 2,
+          "output_tokens": 150,
+          "type": "message"
+        }
+      ],
+      "output_tokens": 150,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_fetch_requests": 0,
+        "web_search_requests": 0
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "uuid": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee2"
+  },
+  "model": "claude-sonnet-5-5",
+  "ts": "2026-12-16T04:12:08.838088Z"
+}

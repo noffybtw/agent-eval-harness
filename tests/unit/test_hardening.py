@@ -145,14 +145,37 @@ def test_suite_ids_rule_for_live_judged_cases_is_written_in_live_md():
     assert "--timeout 400" in live and "one aeh process at a time" in live.lower()
 
 
-# m4 / m12: README limits name what was not seen live; no claim of a run that did not happen
+# m4 / m12: README limits say what was seen live and what still was not; LIVE.md says it ran
 
 
 def test_readme_limits_name_the_unverified_items():
     readme = (SUITE.parent.parent / "README.md").read_text()
     limits = readme.split("## Failure modes and limits", 1)[1].split("\n## ", 1)[0]
-    assert "`--system-prompt`" in limits and "**not seen live**" in limits
-    assert "Bearer auth" in limits and "action SHAs" in limits
+    assert "`--system-prompt`; that flag is now **seen live**" in limits
+    assert "Bearer auth" in limits and "**not verified**" in limits
+    assert "mocked only, never run against the live API" in limits
+    assert "action SHAs" in limits and "real GitHub runner were **not checked**" in limits
     assert "process list" in limits
+    shown = (
+        "The run showed that the CLI still passes account context (the login e-mail) to the "
+        "model with `--system-prompt`"
+    )
+    assert shown in limits and "mask every e-mail address as `<email>` (`scrub`)" in limits
+    assert "help text, not checked" not in limits
+    assert "part two ran once, on 2026-12-16" in limits
+    assert "Nothing here ran live" not in readme and "**not measured yet**" not in readme
     assert "The CLI adds its own system prompt" not in readme
-    assert "runs were made under a subscription" not in readme
+    cost = (
+        "API-equivalent figure reported by the CLI (costBasis list); "
+        "not money paid under the subscription"
+    )
+    assert cost in limits and cost in readme.split("## Failure modes and limits", 1)[0]
+
+
+def test_live_md_says_when_it_ran_and_points_at_the_rows():
+    live = (SUITE.parent.parent / "docs" / "LIVE.md").read_text()
+    assert live.startswith("# Live measurement (part two, run on 2026-12-16)\n")
+    assert "rows R7 to R16 of docs/RESULTS.md" in live and "not run yet" not in live
+    assert "masked after the run with `aeh scrub results/20261216-live`" in live
+    results = (SUITE.parent.parent / "docs" / "RESULTS.md").read_text()
+    assert "| R7 |" in results and "| R16 |" in results and "Used: 57 of 60" in results
