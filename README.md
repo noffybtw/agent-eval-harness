@@ -41,12 +41,12 @@ runs offline.
 Longer notes: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## How quality is checked
-- Tests: unit, contract (claude CLI fake built from captured shapes, API adapters with mocked HTTP, HTTP target against a local stub server) and hypothesis property tests, run with `pytest`; count and date go to docs/RESULTS.md
+- Tests: unit, contract (claude CLI fake built from captured shapes, API adapters with mocked HTTP, HTTP target against a local stub server) and hypothesis property tests, run with `pytest`; 147 tests passed [R1]
 - Bad samples (tests/bad_samples/): an answer with the required fact and a forbidden phrase must fail (tests/unit/test_rules.py); a judge reply that is not JSON must be a judge error, never a pass (tests/unit/test_judge.py); a run with a missing case must fail the gate although its own rows look better (tests/unit/test_gate.py)
 - Properties (hypothesis): no grader raises on any text or any JSON value; the judge parser returns pass only for an explicit pass object
 - Pinned output: the demo report must equal docs/report-demo.html byte for byte, also under different hash seeds; every docs/RESULTS.md row must equal the value of its raw file
-- Eval: evals/support.yaml (synthetic support-desk cases) on the toy agent with the scripted fake provider, offline; pass rates go to docs/RESULTS.md. These are fake answers written to exercise the harness, not a model measurement
-- Gate on the demo runs: exit codes for equal runs, a quality drop and a missing case go to docs/RESULTS.md
+- Eval: evals/support.yaml (synthetic support-desk cases) on the toy agent with the scripted fake provider, offline: prompt v2 passes 18/20 [R2], prompt v1 passes 4/20 [R3]. These are fake answers written to exercise the harness, not a model measurement
+- Gate on the demo runs: equal runs exit 0 [R4], the quality drop exits 1 [R5], a missing case exits 1 [R6]
 - Cost and latency: no live run yet; the fake reports zero cost and a latency formula
 - CI: GitHub Actions, lint + tests, offline, no secrets
 

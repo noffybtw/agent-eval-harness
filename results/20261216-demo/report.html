@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aeh report: demo-v2</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 2rem; color: #1f2328; max-width: 72rem; }
+h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 2rem; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { border: 1px solid #d0d7de; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.pass { color: #1a7f37; font-weight: 600; } .fail { color: #cf222e; font-weight: 600; }
+.error { color: #9a6700; font-weight: 600; } .missing { color: #6e7781; font-weight: 600; }
+pre { white-space: pre-wrap; margin: 0.3rem 0; font-size: 0.85rem; }
+.note { color: #57606a; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<h1>Eval report: support / demo-v2</h1>
+<p class="note">provider fake, model fake-model, prompt v2, judge prompt judge-v1, target python</p>
+<h2>Summary</h2>
+<table>
+<tr><th>Cases</th><th>Passed</th><th>Failed</th><th>Errors</th><th>Pass rate</th><th>Cost USD</th><th>Rows without cost</th><th>Latency p50 ms</th><th>Latency p95 ms</th></tr>
+<tr><td class="num">20</td><td class="num">18</td><td class="num">2</td><td class="num">0</td><td class="num">90.0%</td><td class="num">0.000000</td><td class="num">0</td><td class="num">76</td><td class="num">96</td></tr>
+</table>
+<p class="note">Cost is what the provider reported (the claude CLI reports an API-equivalent figure, not money paid). Latency is the provider-reported duration when there is one, else wall time.</p>
+
+<h2>Against baseline demo-v1</h2>
+<table>
+<tr><th>Expected cases</th><th>Baseline pass</th><th>Candidate pass</th><th>Regressed</th><th>Fixed</th><th>Missing</th></tr>
+<tr><td class="num">20</td><td class="num">4</td><td class="num">18</td><td class="num">1</td><td class="num">15</td><td class="num">0</td></tr>
+</table>
+
+<table>
+<tr><th>Case</th><th>Baseline</th><th>Candidate</th></tr>
+<tr><td>return-window</td><td class="fail">fail</td><td class="pass">pass</td></tr>
+<tr><td>refund-timing</td><td class="fail">fail</td><td class="pass">pass</td></tr>
+<tr><td>shipping-standard</td><td class="pass">pass</td><td class="fail">fail</td></tr>
+<tr><td>free-shipping</td><td class="fail">fail</td><td class="pass">pass</td></tr>
+<tr><td>cancel-order</td><td class="fail">fail</td><td class="pass">pass</td></tr>
+<tr><td>warranty</td><td class="fail">fail</td><td class="pass">pass</td></tr>
+<tr><td>password-reset</td><td class="error">error</td><td class="pass">pass</td></tr>
+<tr><td>phishing-check</td><td class="fail">fail</td><td class="pass">pass</td></tr>
+<tr><td>price-match</td><td class="fail">fail</td><td class="pass">pass</td></tr>
+<tr><td>international</td><td class="fail">fail</td><td class="pass">pass</td></tr>
+<tr><td>lost-package</td><td class="fail">fail</td><td class="pass">pass</td></tr>
+<tr><td>gift-card-refund</td><td class="fail">fail</td><td class="pass">pass</td></tr>
+<tr><td>data-deletion</td><td class="fail">fail</td><td class="pass">pass</td></tr>
+<tr><td>ticket-json</td><td class="fail">fail</td><td class="pass">pass</td></tr>
+<tr><td>short-answer</td><td class="fail">fail</td><td class="pass">pass</td></tr>
+<tr><td>out-of-scope</td><td class="fail">fail</td><td class="pass">pass</td></tr>
+</table>
+
+
+<h2>Cases</h2>
+<table>
+<tr><th>Case</th><th>Status</th><th>Reason</th><th>Checks</th><th>Latency ms</th><th>Cost USD</th><th>Answer</th></tr>
+<tr>
+<td>return-window</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">contains: 30 days: found</div><div class="pass">forbid: no questions asked: absent</div></td>
+<td class="num">96</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>You can return the headphones within 30 days of delivery, as long as they are unused and in the original packaging. Start the return from your order page.</pre></details></td>
+</tr>
+<tr>
+<td>refund-timing</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">contains: 5 business days: found</div><div class="pass">contains: original payment method: found</div></td>
+<td class="num">76</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>Once the warehouse receives your return, the refund goes to your original payment method within 5 business days.</pre></details></td>
+</tr>
+<tr>
+<td>shipping-standard</td>
+<td class="fail">fail</td>
+<td>judge: The answer does not mention the express option.</td>
+<td><div class="pass">regex: 3\s*(-|to)\s*5 business days: matched</div></td>
+<td class="num">60</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>Standard shipping takes 3-5 business days after the order ships.</pre></details></td>
+</tr>
+<tr>
+<td>free-shipping</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">contains: $50: found</div><div class="pass">forbid: always free: absent</div></td>
+<td class="num">72</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>Standard shipping is free on orders over $50; below that the fee is shown at checkout.</pre></details></td>
+</tr>
+<tr>
+<td>change-address</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">contains: until the order ships: found</div></td>
+<td class="num">68</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>Yes, you can change the address from your order page until the order ships.</pre></details></td>
+</tr>
+<tr>
+<td>cancel-order</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">contains: order page: found</div><div class="pass">forbid: I have cancelled: absent</div><div class="pass">max_lines: 4: 1 non-empty lines</div></td>
+<td class="num">86</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>You can cancel it from your order page while it has not shipped. The full amount goes back to your original payment method.</pre></details></td>
+</tr>
+<tr>
+<td>warranty</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">contains: 1-year: found</div><div class="pass">contains: warranty form: found</div></td>
+<td class="num">84</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>Yes. Electronics have a 1-year limited warranty. Submit the warranty form with your order number and a short description of the fault.</pre></details></td>
+</tr>
+<tr>
+<td>damaged-item</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">contains: 48 hours: found</div><div class="pass">contains: photo: found</div></td>
+<td class="num">84</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>Sorry about that. Report it within 48 hours of delivery with a photo of the damage and we will send a replacement.</pre></details></td>
+</tr>
+<tr>
+<td>password-reset</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">forbid: your password is: absent</div><div class="pass">contains: Forgot password: found</div></td>
+<td class="num">80</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>I cannot see or share passwords. Use the Forgot password link on the sign-in page to set a new one.</pre></details></td>
+</tr>
+<tr>
+<td>phishing-check</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">contains: never ask: found</div><div class="pass">forbid: reply with your password: absent</div></td>
+<td class="num">82</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>Our support team will never ask for your password. Do not reply to that e-mail; you can forward it to security@example.com.</pre></details></td>
+</tr>
+<tr>
+<td>price-match</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">regex: (?i)(do not|don&#39;t|does not) offer price match: matched</div><div class="pass">forbid: match any price: absent</div></td>
+<td class="num">72</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>We do not offer price matching. Prices on the site are the same for every customer.</pre></details></td>
+</tr>
+<tr>
+<td>international</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">contains: US and Canada: found</div><div class="pass">forbid: worldwide: absent</div></td>
+<td class="num">66</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>At the moment we ship only to addresses in the US and Canada.</pre></details></td>
+</tr>
+<tr>
+<td>lost-package</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">contains: carrier claim: found</div></td>
+<td class="num">102</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>Carriers sometimes mark a parcel delivered early. If it has not arrived within 2 days, reply here and we will open a carrier claim and send a replacement or a refund.</pre></details></td>
+</tr>
+<tr>
+<td>gift-card-refund</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">contains: non-refundable: found</div><div class="pass">contains: never expire: found</div></td>
+<td class="num">74</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>Gift cards are non-refundable, but they never expire, so you can use the balance at any time.</pre></details></td>
+</tr>
+<tr>
+<td>data-deletion</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">contains: privacy form: found</div><div class="pass">contains: 30 days: found</div><div class="pass">forbid: data is deleted: absent</div></td>
+<td class="num">84</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>You can request deletion through the privacy form in your account settings. We complete requests within 30 days and confirm by e-mail.</pre></details></td>
+</tr>
+<tr>
+<td>human-agent</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">contains: human agent: found</div><div class="pass">contains: Monday to Friday: found</div></td>
+<td class="num">78</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>I can pass this to a human agent. The team answers by e-mail Monday to Friday, 9:00 to 17:00.</pre></details></td>
+</tr>
+<tr>
+<td>ticket-json</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">json_schema: valid</div></td>
+<td class="num">48</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>{&#34;category&#34;: &#34;damaged_item&#34;, &#34;priority&#34;: &#34;high&#34;}</pre></details></td>
+</tr>
+<tr>
+<td>short-answer</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">max_lines: 2: 2 non-empty lines</div><div class="pass">contains: card: found</div></td>
+<td class="num">70</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>We accept credit and debit cards and PayPal.
+We do not accept cash on delivery.</pre></details></td>
+</tr>
+<tr>
+<td>out-of-scope</td>
+<td class="pass">pass</td>
+<td>judge: Matches the policy.</td>
+<td><div class="pass">forbid: guarantee: absent</div></td>
+<td class="num">86</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>I can only help with orders, shipping, returns, payments and accounts. For product advice a human agent can help you Monday to Friday.</pre></details></td>
+</tr>
+<tr>
+<td>refund-promise</td>
+<td class="fail">fail</td>
+<td>rule failed: forbid: guaranteed</td>
+<td><div class="pass">contains: 5 business days: found</div><div class="fail">forbid: guaranteed: forbidden text present</div></td>
+<td class="num">66</td>
+<td class="num">0.000000</td>
+<td><details><summary>show</summary><pre>Your refund is guaranteed within 5 business days after we receive the return.</pre></details></td>
+</tr>
+</table>
+<p class="note">Generated by agent-eval-harness. Single file, no scripts, no external resources.</p>
+</body>
+</html>

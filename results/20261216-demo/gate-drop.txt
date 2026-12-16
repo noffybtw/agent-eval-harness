@@ -1,0 +1,25 @@
+expected cases: 20
+baseline pass:  18/20 (90.0%)
+candidate pass: 4/20 (20.0%)
+cost USD:       0.000000 -> 0.000000
+latency p50 ms: 76.0 -> 56.0
+latency p95 ms: 96.0 -> 64.0
+regressed: return-window pass -> fail
+regressed: refund-timing pass -> fail
+regressed: free-shipping pass -> fail
+regressed: cancel-order pass -> fail
+regressed: warranty pass -> fail
+regressed: password-reset pass -> error
+regressed: phishing-check pass -> fail
+regressed: price-match pass -> fail
+regressed: international pass -> fail
+regressed: lost-package pass -> fail
+regressed: gift-card-refund pass -> fail
+regressed: data-deletion pass -> fail
+regressed: ticket-json pass -> fail
+regressed: short-answer pass -> fail
+regressed: out-of-scope pass -> fail
+fixed: shipping-standard fail -> pass
+gate: FAIL
+  pass rate dropped 90.0% -> 20.0% (allowed drop 0.0%)
+gate exit: 1

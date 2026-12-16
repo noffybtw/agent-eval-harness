@@ -1,0 +1,8 @@
+expected cases: 20
+baseline pass:  18/20 (90.0%)
+candidate pass: 18/20 (90.0%)
+cost USD:       0.000000 -> 0.000000
+latency p50 ms: 76.0 -> 76.0
+latency p95 ms: 96.0 -> 96.0
+no change per case
+diff exit: 0

@@ -1,0 +1,10 @@
+expected cases: 3
+baseline pass:  2/3 (66.7%)
+candidate pass: 2/3 (66.7%)
+cost USD:       0.000000 -> 0.000000
+latency p50 ms: 10.0 -> 10.0
+latency p95 ms: 10.0 -> 10.0
+missing in candidate: c
+gate: FAIL
+  1 expected case(s) missing: c
+gate exit: 1

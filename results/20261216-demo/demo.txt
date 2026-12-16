@@ -1,0 +1,40 @@
+run demo-v1: 20 case(s) run, 0 resumed
+results written to results/20261216-demo/demo-v1/results.jsonl
+run demo-v2: 20 case(s) run, 0 resumed
+results written to results/20261216-demo/demo-v2/results.jsonl
+report written to results/20261216-demo/report.html
+--- gate: v2 against itself
+expected cases: 20
+baseline pass:  18/20 (90.0%)
+candidate pass: 18/20 (90.0%)
+cost USD:       0.000000 -> 0.000000
+latency p50 ms: 76.0 -> 76.0
+latency p95 ms: 96.0 -> 96.0
+no change per case
+gate: PASS
+--- gate: v1 as the candidate, v2 as the baseline (quality drop)
+expected cases: 20
+baseline pass:  18/20 (90.0%)
+candidate pass: 4/20 (20.0%)
+cost USD:       0.000000 -> 0.000000
+latency p50 ms: 76.0 -> 56.0
+latency p95 ms: 96.0 -> 64.0
+regressed: return-window pass -> fail
+regressed: refund-timing pass -> fail
+regressed: free-shipping pass -> fail
+regressed: cancel-order pass -> fail
+regressed: warranty pass -> fail
+regressed: password-reset pass -> error
+regressed: phishing-check pass -> fail
+regressed: price-match pass -> fail
+regressed: international pass -> fail
+regressed: lost-package pass -> fail
+regressed: gift-card-refund pass -> fail
+regressed: data-deletion pass -> fail
+regressed: ticket-json pass -> fail
+regressed: short-answer pass -> fail
+regressed: out-of-scope pass -> fail
+fixed: shipping-standard fail -> pass
+gate: FAIL
+  pass rate dropped 90.0% -> 20.0% (allowed drop 0.0%)
+demo gate exit codes: same run 0, quality drop 1
