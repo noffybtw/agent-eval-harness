@@ -41,7 +41,7 @@ runs offline.
 Longer notes: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## How quality is checked
-- Tests: unit, contract (claude CLI fake built from captured shapes, API adapters with mocked HTTP, HTTP target against a local stub server) and hypothesis property tests, run with `pytest`; 198 tests passed [R1]
+- Tests: unit, contract (claude CLI fake built from captured shapes, API adapters with mocked HTTP, HTTP target against a local stub server) and hypothesis property tests, run with `pytest`; 199 tests passed [R1]
 - Bad samples (tests/bad_samples/): an answer with the required fact and a forbidden phrase must fail (tests/unit/test_rules.py); a judge reply that is not JSON must be a judge error, never a pass (tests/unit/test_judge.py); a run with a missing case must fail the gate although its own rows look better (tests/unit/test_gate.py)
 - Properties (hypothesis): no grader raises on any text or any JSON value; the judge parser returns pass only for an explicit pass object
 - Pinned output: the demo report must equal docs/report-demo.html byte for byte, also under different hash seeds; every docs/RESULTS.md row must equal the value of its raw file
