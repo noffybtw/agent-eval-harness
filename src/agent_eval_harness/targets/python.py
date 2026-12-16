@@ -14,7 +14,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from ..providers import BudgetExceeded, Completion, Provider, ProviderError
+from ..providers import BudgetExceeded, Completion, Provider, ProviderError, StopRun
 from .base import Stopwatch, TargetResult
 
 
@@ -53,10 +53,14 @@ class PythonTarget:
                 box["value"] = fn(text, provider=provider_factory(), **self.kwargs)
             except BudgetExceeded as exc:
                 box["error"], box["stop"] = f"budget: {exc}", True
+            except StopRun as exc:  # dead provider: stop, no error row
+                box["error"], box["stop"] = f"provider down: {exc}", True
+                box["completion"] = exc.completion
             except ProviderError as exc:
                 box["error"] = f"provider error: {exc}"
             except Exception as exc:  # the agent under test may raise anything
-                box["error"] = f"{type(exc).__name__}: {str(exc)[:200]}"
+                # the type only: exception text may hold host paths or private values
+                box["error"] = type(exc).__name__
 
         worker = threading.Thread(target=call, daemon=True)
         worker.start()
@@ -64,7 +68,9 @@ class PythonTarget:
         if worker.is_alive():
             return TargetResult("", "timeout", watch.ms())
         if "error" in box:
-            return TargetResult("", box["error"], watch.ms(), stop=box.get("stop", False))
+            return TargetResult(
+                "", box["error"], watch.ms(), box.get("completion"), stop=box.get("stop", False)
+            )
         value = box.get("value")
         if isinstance(value, Completion):
             err = "provider reported an error" if value.is_error else None

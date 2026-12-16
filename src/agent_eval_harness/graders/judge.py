@@ -10,12 +10,13 @@ from dataclasses import asdict, dataclass
 from importlib import resources
 from typing import Any, Literal
 
-from ..providers import Completion, Provider, ProviderError
+from ..providers import Completion, Provider, ProviderError, StopRun
 
 JUDGE_PROMPT_VERSION = "judge-v1"
 JUDGE_SYSTEM = "You are a strict grader. You answer with JSON only."
 _SLOT = re.compile(r"\{(version|rubric|question|answer)\}")
 _FENCE = re.compile(r"^```(?:json)?\s*\n(.*)\n```$", re.S)
+_TAGS = ("rubric", "question", "answer")
 
 
 @dataclass(frozen=True)
@@ -37,14 +38,30 @@ def prompt_template() -> str:
 
 
 def build_prompt(rubric: str, question: str, answer: str) -> str:
-    """One pass over the template, so text inside the case or the answer is never substituted."""
+    """One pass over the template, so text inside the case or the answer is never substituted.
+
+    A closing tag of a slot inside a value is written as `&lt;/tag>`, so an answer cannot end
+    its own <answer> block and speak to the judge from outside it."""
+
+    def fence(text: str) -> str:
+        for tag in _TAGS:
+            text = re.sub(rf"</(\s*{tag})", r"&lt;/\1", text, flags=re.I)
+        return text
+
     values = {
         "version": JUDGE_PROMPT_VERSION,
-        "rubric": rubric,
-        "question": question,
-        "answer": answer,
+        "rubric": fence(rubric),
+        "question": fence(question),
+        "answer": fence(answer),
     }
     return _SLOT.sub(lambda m: values[m.group(1)], prompt_template())
+
+
+def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    keys = [k for k, _ in pairs]
+    if len(keys) != len(set(keys)):
+        raise ValueError("duplicate key")
+    return dict(pairs)
 
 
 def parse_verdict(reply: Any) -> JudgeVerdict:
@@ -56,7 +73,7 @@ def parse_verdict(reply: Any) -> JudgeVerdict:
     if fenced:
         text = fenced.group(1).strip()
     try:
-        data = json.loads(text)
+        data = json.loads(text, object_pairs_hook=_no_duplicates)
     except (ValueError, RecursionError):
         return JudgeVerdict("error", "judge error: reply is not valid JSON", raw=reply[:2000])
     if not isinstance(data, dict):
@@ -89,6 +106,8 @@ def judge(
 ) -> JudgeVerdict:
     try:
         done = provider.complete(build_prompt(rubric, question, answer), system=JUDGE_SYSTEM)
+    except StopRun:
+        raise  # the cap or a dead provider: no verdict, the caller stops (never an error row)
     except ProviderError as exc:
         return JudgeVerdict("error", f"judge error: {exc}")
     if on_completion is not None:
@@ -103,13 +122,24 @@ def judge(
     )
 
 
+def has_verdict(judged: Any) -> bool:
+    """A paid pass/fail verdict of the current judge prompt: kept, never asked again."""
+    return (
+        isinstance(judged, dict)
+        and judged.get("verdict") in ("pass", "fail")
+        and judged.get("prompt_version") == JUDGE_PROMPT_VERSION
+    )
+
+
 @dataclass(frozen=True)
 class CalibrationResult:
     rows: list[dict[str, Any]]
+    expected: int  # items in the calibration file; an item without a row is not judged
+    stopped: str = ""
 
     @property
     def total(self) -> int:
-        return len(self.rows)
+        return self.expected
 
     @property
     def agreed(self) -> int:
@@ -119,11 +149,35 @@ class CalibrationResult:
     def judge_errors(self) -> int:
         return sum(1 for r in self.rows if r["judge"]["verdict"] == "error")
 
+    @property
+    def not_judged(self) -> int:
+        return self.expected - len(self.rows)
 
-def calibrate(provider: Provider, items: list[Any]) -> CalibrationResult:
-    """Judge every labelled answer; a judge error never agrees with a label."""
-    rows = []
+
+def calibrate(
+    provider: Provider,
+    items: list[Any],
+    done: dict[str, dict[str, Any]] | None = None,
+    on_completion: Callable[[str, Completion], None] | None = None,
+    on_row: Callable[[list[dict[str, Any]]], None] | None = None,
+) -> CalibrationResult:
+    """Judge every labelled answer; a judge error never agrees with a label.
+
+    `done`: rows of an earlier run by item id; a row with a verdict for the same label is kept.
+    At the cap (or a dead provider) the rows so far are returned with `stopped` set.
+    """
+    rows: list[dict[str, Any]] = []
     for item in items:
-        v = judge(provider, item.rubric, item.question, item.answer)
+        old = (done or {}).get(item.id)
+        if old and old.get("label") == item.label and has_verdict(old.get("judge")):
+            rows.append(old)
+            continue
+        hook = (lambda c, i=item.id: on_completion(i, c)) if on_completion else None
+        try:
+            v = judge(provider, item.rubric, item.question, item.answer, on_completion=hook)
+        except StopRun as exc:
+            return CalibrationResult(rows, len(items), str(exc))
         rows.append({"id": item.id, "label": item.label, "judge": v.to_dict()})
-    return CalibrationResult(rows)
+        if on_row is not None:
+            on_row(rows)
+    return CalibrationResult(rows, len(items))

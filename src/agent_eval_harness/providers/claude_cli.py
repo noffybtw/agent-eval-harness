@@ -19,7 +19,7 @@ import tempfile
 from collections.abc import Callable
 from typing import Any
 
-from .base import CallBudget, Completion, ProviderError, parse_result
+from .base import CallBudget, Completion, ProviderDown, ProviderError, parse_result
 
 MODEL = "claude-sonnet-5-5"
 BASE_ARGS = (
@@ -56,6 +56,7 @@ class ClaudeCliProvider:
         self.executable = executable
         self.runner = runner
         self.workdir_factory = workdir_factory
+        self.retries = 1  # `aeh preflight` sets 0: exactly one counted call
 
     def argv(self, system: str | None = None) -> list[str]:
         args = [self.executable, *BASE_ARGS, "--model", self.model]
@@ -78,6 +79,9 @@ class ClaudeCliProvider:
         except subprocess.TimeoutExpired:
             self.budget.note(n, outcome="timeout")
             return None
+        except OSError as exc:  # binary missing or not executable: no process, nothing spent
+            self.budget.refund(n, reason=type(exc).__name__)
+            raise ProviderDown(f"cannot start {self.executable!r}: {type(exc).__name__}") from exc
         try:
             done = parse_result(json.loads(proc.stdout), self.model)
         except ValueError:
@@ -89,8 +93,8 @@ class ClaudeCliProvider:
     def complete(self, prompt: str, system: str | None = None) -> Completion:
         """One call; one retry only on timeout or empty/invalid JSON. Both count toward the cap."""
         done = self._attempt(prompt, system, "call")
-        if done is None:
+        if done is None and self.retries:
             done = self._attempt(prompt, system, "retry")
         if done is None:
-            raise ProviderError("claude CLI gave no valid JSON result twice")
+            raise ProviderError(f"claude CLI gave no valid JSON result ({1 + self.retries} tries)")
         return done

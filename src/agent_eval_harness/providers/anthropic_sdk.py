@@ -42,9 +42,11 @@ def parse_message(body: Any, requested_model: str) -> Completion:
 
 
 def error_text(status: int, body: Any) -> str:
+    """Status and error type only: the server message may quote the key or other private text."""
     err = body.get("error") if isinstance(body, dict) else None
-    msg = err.get("message") if isinstance(err, dict) else None
-    return f"HTTP {status}" + (f": {msg}" if isinstance(msg, str) else "")
+    kind = err.get("type") if isinstance(err, dict) else None
+    ok = isinstance(kind, str) and kind.replace("_", "").isalnum() and len(kind) <= 64
+    return f"HTTP {status}" + (f": {kind}" if ok else "")
 
 
 class AnthropicProvider:

@@ -39,8 +39,8 @@ def test_report_totals_match_the_rows(tmp_path):
     html = render_report(write_run(tmp_path / "r", rows))
     summary = html.split("<h2>Summary</h2>", 1)[1].split("</table>", 1)[0]
     cells = re.findall(r'<td class="num">([^<]*)</td>', summary)
-    # cases, passed, failed, errors, pass rate, cost, rows without cost, p50, p95
-    assert cells == ["4", "2", "1", "1", "50.0%", "0.937500", "1", "200", "400"]
+    # cases, passed, failed, errors, missing, pass rate, cost, rows without cost, p50, p95
+    assert cells == ["4", "2", "1", "1", "0", "50.0%", "0.937500", "1", "200", "400"]
 
 
 def test_report_against_baseline_lists_changes(tmp_path):

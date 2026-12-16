@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -24,6 +25,14 @@ class TargetResult:
         if self.completion is not None and self.completion.duration_ms is not None:
             return self.completion.duration_ms
         return self.wall_ms
+
+
+_HOST_PATH = re.compile(r"(?:/home|/Users|/root|/tmp|/var/folders|/private)(?:/[^\s'\":]*)?")
+
+
+def redact_paths(text: str) -> str:
+    """Replace absolute home and temp paths before an error text is written to a row."""
+    return _HOST_PATH.sub("<path>", text)
 
 
 class Target(Protocol):

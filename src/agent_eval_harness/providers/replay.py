@@ -1,16 +1,24 @@
 """replay provider: answers from committed recordings keyed by hash(model, system, prompt).
 
 `Recorder` wraps a live provider and saves each raw envelope under the same key, so a live run
-can be replayed offline later. Replay never falls back to a live call.
+can be replayed offline later. Replay never falls back to a live call. A recording is
+{"envelope": <raw, session_id/uuid replaced>, "model": <requested>, "ts": <UTC>}; a bare envelope
+(older recordings) is read too.
 """
 
 from __future__ import annotations
 
+import datetime as dt
 import hashlib
 import json
+from collections.abc import Callable
 from pathlib import Path
 
-from .base import Completion, Provider, ProviderError, parse_result
+from .base import Completion, Provider, ProviderError, parse_result, scrub
+
+
+def utc_now() -> str:
+    return dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
 class ReplayMiss(ProviderError):
@@ -22,11 +30,26 @@ def recording_key(model: str, system: str | None, prompt: str) -> str:
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
-def save_recording(directory: Path, model: str, system: str | None, prompt: str, raw: dict) -> Path:
+def save_recording(
+    directory: Path,
+    model: str,
+    system: str | None,
+    prompt: str,
+    raw: dict,
+    clock: Callable[[], str] = utc_now,
+) -> Path:
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{recording_key(model, system, prompt)}.json"
-    path.write_text(json.dumps(raw, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    entry = {"envelope": scrub(raw), "model": model, "ts": clock()}
+    path.write_text(json.dumps(entry, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return path
+
+
+def read_recording(path: Path) -> dict:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(data, dict) and "type" not in data and isinstance(data.get("envelope"), dict):
+        return data["envelope"]
+    return data
 
 
 class ReplayProvider:
@@ -40,7 +63,10 @@ class ReplayProvider:
         path = self.directory / f"{recording_key(self.model, system, prompt)}.json"
         if not path.is_file():
             raise ReplayMiss(f"no recording {path.name} in {self.directory.name}")
-        return parse_result(json.loads(path.read_text(encoding="utf-8")), self.model)
+        try:
+            return parse_result(read_recording(path), self.model)
+        except ValueError as exc:
+            raise ProviderError(f"recording {path.name} is not a result envelope") from exc
 
 
 class Recorder:

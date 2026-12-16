@@ -22,10 +22,11 @@ pre { white-space: pre-wrap; margin: 0.3rem 0; font-size: 0.85rem; }
 <p class="note">provider {{ meta.provider }}, model {{ meta.model }}{% if meta.prompt_version %}, prompt {{ meta.prompt_version }}{% endif %}{% if meta.judge_prompt_version %}, judge prompt {{ meta.judge_prompt_version }}{% endif %}, target {{ meta.target }}</p>
 <h2>Summary</h2>
 <table>
-<tr><th>Cases</th><th>Passed</th><th>Failed</th><th>Errors</th><th>Pass rate</th><th>Cost USD</th><th>Rows without cost</th><th>Latency p50 ms</th><th>Latency p95 ms</th></tr>
-<tr><td class="num">{{ t.cases }}</td><td class="num">{{ t.passed }}</td><td class="num">{{ t.failed }}</td><td class="num">{{ t.errors }}</td><td class="num">{{ "%.1f"|format(t.pass_rate * 100) }}%</td><td class="num">{{ "%.6f"|format(t.cost_usd) }}</td><td class="num">{{ t.cost_unknown }}</td><td class="num">{{ ms(t.latency_p50_ms) }}</td><td class="num">{{ ms(t.latency_p95_ms) }}</td></tr>
+<tr><th>Cases</th><th>Passed</th><th>Failed</th><th>Errors</th><th>Missing</th><th>Pass rate</th><th>Cost USD</th><th>Rows without cost</th><th>Latency p50 ms</th><th>Latency p95 ms</th></tr>
+<tr><td class="num">{{ t.cases }}</td><td class="num">{{ t.passed }}</td><td class="num">{{ t.failed }}</td><td class="num">{{ t.errors }}</td><td class="num">{{ t.missing|length }}</td><td class="num">{{ "%.1f"|format(t.pass_rate * 100) }}%</td><td class="num">{{ "%.6f"|format(t.cost_usd) }}</td><td class="num">{{ t.cost_unknown }}</td><td class="num">{{ ms(t.latency_p50_ms) }}</td><td class="num">{{ ms(t.latency_p95_ms) }}</td></tr>
 </table>
-<p class="note">Cost is what the provider reported (the claude CLI reports an API-equivalent figure, not money paid). Latency is the provider-reported duration when there is one, else wall time.</p>
+{% if t.missing %}<p class="missing">Missing (expected, no row; counted as not passed): {{ t.missing|join(", ") }}</p>
+{% endif %}<p class="note">Cost is what the provider reported (the claude CLI reports an API-equivalent figure, not money paid). Latency is the provider-reported duration when there is one, else wall time.</p>
 {% if diff %}
 <h2>Against baseline {{ baseline_id }}</h2>
 <table>

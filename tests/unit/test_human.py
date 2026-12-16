@@ -23,11 +23,12 @@ def test_export_writes_one_line_per_case_with_empty_verdicts(tmp_path):
     assert export_queue(run, tmp_path / "f.csv", only_flagged=True) == 1
 
 
-def test_formula_like_cells_are_quoted_on_export(tmp_path):
-    run = write_run(tmp_path / "r", [row("a", output="=HYPERLINK(1)")])
+@pytest.mark.parametrize("prefix", ["=", "+", "-", "@", "\t", "\r"])
+def test_formula_like_cells_are_quoted_on_export(tmp_path, prefix):
+    run = write_run(tmp_path / "r", [row("a", output=prefix + "HYPERLINK(1)")])
     export_queue(run, tmp_path / "q.csv")
-    (rec,) = csv.DictReader((tmp_path / "q.csv").open())
-    assert rec["output"] == "'=HYPERLINK(1)"
+    (rec,) = csv.DictReader((tmp_path / "q.csv").open(newline=""))
+    assert rec["output"] == "'" + prefix + "HYPERLINK(1)"
 
 
 def test_import_sets_human_verdict_and_restatuses(tmp_path):

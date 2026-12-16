@@ -45,10 +45,12 @@ def test_anthropic_request_and_parse(tmp_path):
 
 
 @respx.mock
-def test_anthropic_http_error_is_provider_error(tmp_path):
-    respx.post(A_URL).mock(return_value=httpx.Response(401, json={"error": {"message": "bad key"}}))
-    with pytest.raises(ProviderError, match="HTTP 401: bad key"):
+def test_anthropic_http_error_is_provider_error_with_status_and_type_only(tmp_path):
+    body = {"error": {"type": "authentication_error", "message": "bad key sk-ant-XYZ"}}
+    respx.post(A_URL).mock(return_value=httpx.Response(401, json=body))
+    with pytest.raises(ProviderError, match="HTTP 401: authentication_error$") as exc:
         AnthropicProvider("k", "m", budget(tmp_path)).complete("hi")
+    assert "bad key" not in str(exc.value) and "sk-ant" not in str(exc.value)
 
 
 @respx.mock

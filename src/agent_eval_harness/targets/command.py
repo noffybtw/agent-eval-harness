@@ -12,7 +12,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from ..providers import Provider
-from .base import Stopwatch, TargetResult
+from .base import Stopwatch, TargetResult, redact_paths
 
 
 class CommandTarget:
@@ -53,6 +53,8 @@ class CommandTarget:
         if proc.returncode != 0:
             tail = (proc.stderr or "").strip().splitlines()[-1:] or [""]
             return TargetResult(
-                proc.stdout or "", f"exit {proc.returncode}: {tail[0][:200]}", watch.ms()
+                proc.stdout or "",
+                f"exit {proc.returncode}: {redact_paths(tail[0])[:200]}",
+                watch.ms(),
             )
         return TargetResult((proc.stdout or "").rstrip("\n"), None, watch.ms())

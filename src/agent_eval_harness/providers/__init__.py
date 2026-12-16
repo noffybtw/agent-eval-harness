@@ -5,7 +5,18 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from .base import BudgetExceeded, CallBudget, Completion, Provider, ProviderError, parse_result
+from .base import (
+    BudgetExceeded,
+    CallBudget,
+    Completion,
+    Guard,
+    Provider,
+    ProviderDown,
+    ProviderError,
+    StopRun,
+    parse_result,
+    scrub,
+)
 from .claude_cli import MODEL as CLI_MODEL
 from .claude_cli import ClaudeCliProvider
 from .fake import FakeProvider
@@ -17,17 +28,23 @@ __all__ = [
     "ClaudeCliProvider",
     "Completion",
     "FakeProvider",
+    "Guard",
+    "LIVE",
     "PROVIDERS",
     "Provider",
+    "ProviderDown",
     "ProviderError",
     "Recorder",
     "ReplayMiss",
     "ReplayProvider",
     "get_provider",
+    "StopRun",
     "parse_result",
+    "scrub",
 ]
 
 PROVIDERS = ("fake", "replay", "claude-cli", "anthropic", "openai")
+LIVE = ("claude-cli", "anthropic", "openai")  # these spend the live-call budget
 
 
 def get_provider(

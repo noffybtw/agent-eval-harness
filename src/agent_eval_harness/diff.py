@@ -7,12 +7,11 @@ case can never raise the pass rate.
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .results import Totals, final_status, load_rows, results_path, totals
+from .results import Totals, expected_ids, final_status, load_rows, totals
 
 MISSING = "missing"
 
@@ -47,14 +46,12 @@ class RunDiff:
 
 
 def declared_ids(run: Path) -> list[str]:
-    meta = results_path(run).parent / "run.json"
-    if not meta.is_file():
-        return []
-    try:
-        ids = json.loads(meta.read_text(encoding="utf-8")).get("case_ids", [])
-    except (ValueError, AttributeError):
-        return []
-    return [i for i in ids if isinstance(i, str)] if isinstance(ids, list) else []
+    return expected_ids(run)
+
+
+def rules_only(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The rows as graded by rules alone (judge and human verdicts left out)."""
+    return [{**r, "judge": None, "human": None} for r in rows]
 
 
 def diff_rows(
@@ -86,9 +83,18 @@ def diff_rows(
     )
 
 
-def diff_runs(baseline: Path, candidate: Path, suite_ids: list[str] | None = None) -> RunDiff:
+def diff_runs(
+    baseline: Path,
+    candidate: Path,
+    suite_ids: list[str] | None = None,
+    rules: bool = False,
+) -> RunDiff:
+    """rules=True: both runs graded by rules only (a judged run against a rules-only one)."""
     extra = list(suite_ids or []) + declared_ids(candidate)
-    return diff_rows(load_rows(baseline), load_rows(candidate), extra)
+    base, cand = load_rows(baseline), load_rows(candidate)
+    if rules:
+        base, cand = rules_only(base), rules_only(cand)
+    return diff_rows(base, cand, extra)
 
 
 def _fmt_rate(d: RunDiff, which: str) -> str:

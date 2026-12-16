@@ -64,7 +64,7 @@ def test_live_provider_with_zero_budget_makes_no_call(tmp_path, capsys):
         ["run", str(SUITE), "--provider", "claude-cli", "--out", str(tmp_path), "--run-id", "l"]
     )
     assert rc == 1
-    assert "stopped: live-call cap reached" in capsys.readouterr().out
+    assert "stopped: budget: live-call cap 0 reached" in capsys.readouterr().out
     assert not (tmp_path / "l" / "calls.jsonl").exists()
     assert not (tmp_path / "l" / "results.jsonl").exists()
 

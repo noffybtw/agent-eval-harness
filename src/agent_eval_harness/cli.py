@@ -1,7 +1,9 @@
-"""Command line: `aeh run | grade | report | diff | gate | human | calibrate | demo`.
+"""Command line: `aeh run | grade | report | diff | gate | human | calibrate | preflight | demo`.
 
 Exit codes: 0 done (diff: no change for the worse; gate: passed), 1 quality gate failed, diff
-found a regression or a missing case, or a run stopped at the live-call cap, 2 bad input.
+found a regression or a missing case, or a command stopped (live-call cap reached, error
+envelope, provider binary missing, provider errors in a row; preflight without a success
+envelope), 2 bad input. A stopped command leaves the cases it did not finish missing.
 `python -m agent_eval_harness demo` runs everything offline with the scripted fake provider.
 """
 
@@ -10,6 +12,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import math
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -19,11 +22,46 @@ from .diff import diff_runs, render_text
 from .gate import gate
 from .graders.human import HumanQueueError, export_queue, import_verdicts
 from .graders.judge import calibrate
-from .providers import PROVIDERS, Provider, ProviderError, Recorder, get_provider
+from .providers import (
+    LIVE,
+    PROVIDERS,
+    Guard,
+    Provider,
+    ProviderError,
+    Recorder,
+    StopRun,
+    get_provider,
+)
 from .report import write_report
 from .results import ResultsError, raw_value, totals
-from .runner import RunError, grade_run, run_suite
+from .runner import EnvelopeLog, RunError, grade_run, run_suite, utc_now
 from .targets import make_target
+
+# A case may take two provider attempts (call + retry), each up to the provider timeout.
+TIMEOUT_FACTOR = 2.2
+PREFLIGHT_PROMPT = "Reply with the single word: ready"
+PREFLIGHT_SYSTEM = "You are a connectivity check. Answer with one word."
+
+
+def fraction(text: str) -> float:
+    """argparse type: a finite number from 0 to 1."""
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number") from None
+    if not math.isfinite(value) or not 0 <= value <= 1:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number from 0 to 1")
+    return value
+
+
+def positive(text: str) -> float:
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a number") from None
+    if not math.isfinite(value) or value <= 0:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a positive number")
+    return value
 
 
 def _provider_factory(args: argparse.Namespace, prefix: str, calls: Path) -> Callable[[], Provider]:
@@ -31,6 +69,7 @@ def _provider_factory(args: argparse.Namespace, prefix: str, calls: Path) -> Cal
     model = getattr(args, f"{prefix}model")
     script = getattr(args, f"{prefix}script")
     record = getattr(args, "record", None)
+    guard = Guard()  # shared by the fresh provider of every case of this command
 
     def make() -> Provider:
         p = get_provider(
@@ -41,7 +80,8 @@ def _provider_factory(args: argparse.Namespace, prefix: str, calls: Path) -> Cal
             recordings=args.recordings,
             script=script,
         )
-        return Recorder(p, record) if record else p
+        p = Recorder(p, record) if record else p
+        return guard.wrap(p) if name in LIVE else p
 
     make()  # fail early on a bad provider setup, before any case runs
     return make
@@ -70,7 +110,12 @@ def _add_budget_args(p: argparse.ArgumentParser) -> None:
         help="live-call cap shared by target and judge calls (default 0: no live call)",
     )
     p.add_argument(
-        "--calls", type=Path, default=None, help="call counter file (default RUN/calls.jsonl)"
+        "--calls",
+        "--budget-file",
+        dest="calls",
+        type=Path,
+        default=None,
+        help="call counter file (default RUN/calls.jsonl); one aeh process at a time per file",
     )
     p.add_argument("--recordings", type=Path, default=None, help="replay provider: recordings dir")
     p.add_argument(
@@ -93,6 +138,13 @@ def cmd_run(args: argparse.Namespace) -> int:
     calls = args.calls or run_dir / "calls.jsonl"
     factory = _provider_factory(args, "", calls)
     judge = _provider_factory(args, "judge_", calls)() if args.judge_provider else None
+    provider_timeout = getattr(get_inner(factory()), "timeout_s", None)
+    if provider_timeout and args.timeout < TIMEOUT_FACTOR * provider_timeout:
+        raise RunError(
+            f"--timeout {args.timeout:g} s is shorter than {TIMEOUT_FACTOR:g} x the provider "
+            f"timeout of {provider_timeout:g} s (a call and its retry); a timed-out case keeps "
+            "calling in the background"
+        )
     summary = run_suite(
         suite,
         make_target(spec, args.suite.parent),
@@ -105,20 +157,38 @@ def cmd_run(args: argparse.Namespace) -> int:
         timeout_s=args.timeout,
         resume=args.resume,
         judge_provider=judge,
+        retry_errors=args.retry_errors,
     )
     print(f"run {run_id}: {summary.ran} case(s) run, {summary.skipped} resumed")
     print(f"results written to {run_dir / 'results.jsonl'}")
     if summary.stopped:
-        print("stopped: live-call cap reached; rerun with --resume after raising --budget")
-        return 1
-    return 0
+        print(f"stopped: {summary.reason}")
+        print("the cases not run are missing; fix the cause, then rerun with --resume")
+    return 1 if summary.stopped else 0
+
+
+def get_inner(p: Provider) -> Provider:
+    """The provider under the Guard / Recorder wrappers."""
+    while hasattr(p, "inner"):
+        p = p.inner  # type: ignore[attr-defined]
+    return p
+
+
+def parse_only(text: str | None, known: list[str]) -> set[str] | None:
+    if text is None:
+        return None
+    ids = [i.strip() for i in text.split(",") if i.strip()]
+    unknown = [i for i in ids if i not in known]
+    if unknown or not ids:
+        raise RunError("--only: unknown case id(s): " + (", ".join(unknown) or "(none given)"))
+    return set(ids)
 
 
 def cmd_grade(args: argparse.Namespace) -> int:
     suite = load_suite(args.suite)
+    only = parse_only(args.only, suite.ids())
     calls = args.calls or args.run / "calls.jsonl"
     judge = _provider_factory(args, "judge_", calls)() if args.judge_provider else None
-    only = set(args.only.split(",")) if args.only else None
     rows = grade_run(args.run, suite, judge, only=only)
     t = totals(rows)
     print(f"graded {t.cases} case(s): {t.passed} pass, {t.failed} fail, {t.errors} error")
@@ -134,14 +204,14 @@ def cmd_report(args: argparse.Namespace) -> int:
 
 def cmd_diff(args: argparse.Namespace) -> int:
     ids = load_suite(args.suite).ids() if args.suite else None
-    d = diff_runs(args.baseline, args.candidate, ids)
+    d = diff_runs(args.baseline, args.candidate, ids, rules=args.rules_only)
     print(render_text(d))
     return 1 if d.regressions or d.missing else 0
 
 
 def cmd_gate(args: argparse.Namespace) -> int:
     ids = load_suite(args.suite).ids() if args.suite else None
-    d = diff_runs(args.baseline, args.candidate, ids)
+    d = diff_runs(args.baseline, args.candidate, ids, rules=args.rules_only)
     g = gate(d, args.max_drop, args.min_pass_rate, args.no_regressions)
     print(render_text(d))
     print("gate: PASS" if g.ok else "gate: FAIL")
@@ -164,15 +234,60 @@ def cmd_calibrate(args: argparse.Namespace) -> int:
     cal = load_calibration(args.file)
     args.out.mkdir(parents=True, exist_ok=True)
     judge = _provider_factory(args, "judge_", args.calls or args.out / "calls.jsonl")()
-    res = calibrate(judge, cal.items)
     out = args.out / "calibration.jsonl"
-    out.write_text(
-        "".join(json.dumps(r, sort_keys=True) + "\n" for r in res.rows), encoding="utf-8"
+    done = {}
+    if out.is_file():  # verdicts already paid for are kept, not asked again
+        for line in out.read_text(encoding="utf-8").splitlines():
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(r, dict) and isinstance(r.get("id"), str):
+                done[r["id"]] = r
+    log = EnvelopeLog(args.out / "envelopes.jsonl", utc_now, "calibration")
+
+    def save(rows: list[dict]) -> None:
+        tmp = out.with_name(out.name + ".new")
+        tmp.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows), "utf-8")
+        tmp.replace(out)
+
+    res = calibrate(
+        judge,
+        cal.items,
+        done,
+        on_completion=lambda item_id, c: log.add(item_id, "judge", judge.model, c),
+        on_row=save,
     )
+    save(res.rows)
     print(
-        f"judge agreement with labels: {res.agreed}/{res.total}, judge errors: {res.judge_errors}"
+        f"judge agreement with labels: {res.agreed}/{res.total}, judge errors: "
+        f"{res.judge_errors}, not judged: {res.not_judged}"
     )
     print(f"calibration rows written to {out}")
+    if res.stopped:
+        print(f"stopped: {res.stopped}; rerun the same command to judge the rest")
+        return 1
+    return 0
+
+
+def cmd_preflight(args: argparse.Namespace) -> int:
+    """One counted call with a fixed tiny prompt and a system prompt: exit 0 only on success."""
+    p = _provider_factory(args, "", args.calls or Path("results/tmp/calls.jsonl"))()
+    inner = get_inner(p)
+    if hasattr(inner, "retries"):
+        inner.retries = 0  # exactly one counted call
+    try:
+        done = p.complete(PREFLIGHT_PROMPT, system=PREFLIGHT_SYSTEM)
+    except StopRun as exc:
+        print(f"preflight: FAIL {exc}")
+        return 1
+    except ProviderError as exc:
+        print(f"preflight: FAIL provider error: {exc}")
+        return 1
+    if done.is_error or not done.text.strip():
+        print("preflight: FAIL no success envelope")
+        return 1
+    print(f"preflight: OK model {done.model}, reply {done.text.strip()[:40]!r}")
     return 0
 
 
@@ -252,8 +367,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--out", type=Path, default=Path("results"))
     p.add_argument("--run-id", default=None)
-    p.add_argument("--timeout", type=float, default=120.0, help="seconds per case")
+    p.add_argument(
+        "--timeout",
+        type=positive,
+        default=400.0,
+        help=f"seconds per case, at least {TIMEOUT_FACTOR:g} x the provider timeout",
+    )
     p.add_argument("--resume", action="store_true", help="skip cases already in results.jsonl")
+    p.add_argument(
+        "--retry-errors",
+        action="store_true",
+        help="like --resume, and run the cases with a target error again (same run id)",
+    )
     p.set_defaults(func=cmd_run)
 
     p = sub.add_parser("grade", help="re-grade rules and judge the answers of a run")
@@ -279,11 +404,16 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("baseline", type=Path)
         p.add_argument("candidate", type=Path)
         p.add_argument("--suite", type=Path, default=None, help="every suite case is expected")
+        p.add_argument(
+            "--rules-only",
+            action="store_true",
+            help="compare both runs graded by rules alone (judge and human verdicts left out)",
+        )
         if name == "gate":
             p.add_argument(
-                "--max-drop", type=float, default=0.0, help="allowed pass-rate drop, 0..1"
+                "--max-drop", type=fraction, default=0.0, help="allowed pass-rate drop, 0..1"
             )
-            p.add_argument("--min-pass-rate", type=float, default=None)
+            p.add_argument("--min-pass-rate", type=fraction, default=None)
             p.add_argument("--no-regressions", action="store_true")
         p.set_defaults(func=func)
 
@@ -300,6 +430,11 @@ def build_parser() -> argparse.ArgumentParser:
     _add_budget_args(p)
     p.add_argument("--out", type=Path, default=Path("results/tmp/calibration"))
     p.set_defaults(func=cmd_calibrate)
+
+    p = sub.add_parser("preflight", help="one counted live call: exit 0 only on success")
+    _add_provider_args(p, "", "claude-cli")
+    _add_budget_args(p)
+    p.set_defaults(func=cmd_preflight)
 
     p = sub.add_parser("results-row", help="print the docs/RESULTS.md value a raw file backs")
     p.add_argument("raw", type=Path)
@@ -318,6 +453,9 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         return args.func(args)
+    except StopRun as exc:  # cap reached or provider down: nothing spoiled, rerun continues
+        print(f"aeh: stopped: {exc}", file=sys.stderr)
+        return 1
     except (CaseFileError, ResultsError, RunError, ProviderError, HumanQueueError) as exc:
         print(f"aeh: error: {exc}", file=sys.stderr)
         return 2

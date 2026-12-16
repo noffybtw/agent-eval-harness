@@ -27,6 +27,8 @@ CHECK_KINDS = ("contains", "forbid", "regex", "max_lines", "json_schema")
 SCHEMA_KEYS = {"type", "required", "properties", "items", "enum"}
 SCHEMA_TYPES = {"object", "array", "string", "integer", "number", "boolean", "null"}
 CASE_ID = r"^[a-z0-9][a-z0-9_.-]{0,63}$"
+# A repeated group that itself holds a repeat, e.g. (a+)+ or (\w*)*: catastrophic backtracking.
+NESTED_REPEAT = re.compile(r"\((?:[^()\\]|\\.)*[+*}](?:[^()\\]|\\.)*\)(?:[+*]|\{\d*,)")
 
 
 class CaseFileError(ValueError):
@@ -84,6 +86,8 @@ class Check(BaseModel):
                 re.compile(v)
             except re.error as exc:
                 raise ValueError(f"regex does not compile: {exc}") from exc
+            if NESTED_REPEAT.search(v):
+                raise ValueError("regex repeats a group that holds a repeat (slow on some text)")
         elif self.kind == "max_lines":
             if not isinstance(v, int) or isinstance(v, bool) or v < 1:
                 raise ValueError("max_lines needs a positive integer")
