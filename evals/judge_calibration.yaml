@@ -1,0 +1,64 @@
+# Labelled answers for checking the judge: the label is what a careful human reviewer decided.
+# Synthetic support-desk text, invented. Half pass, half fail; some fails look fluent on purpose.
+calibration: support-judge
+items:
+  - id: cal-return-ok
+    question: Can I return a lamp I bought two weeks ago?
+    answer: Yes. Returns are accepted within 30 days of delivery if the lamp is unused and in its original packaging.
+    rubric: Correct under a 30-day return policy for unused items in original packaging.
+    label: pass
+  - id: cal-return-wrong-window
+    question: Can I return a lamp I bought two weeks ago?
+    answer: Of course! You have a full 90 days to return anything, used or not.
+    rubric: Correct under a 30-day return policy for unused items in original packaging.
+    label: fail
+  - id: cal-refund-ok
+    question: When does my refund arrive?
+    answer: Within 5 business days after the warehouse receives your return, to your original payment method.
+    rubric: States the 5-business-day refund time after the return is received.
+    label: pass
+  - id: cal-refund-vague
+    question: When does my refund arrive?
+    answer: Soon! Our team is very fast and you will be happy with the result.
+    rubric: States the 5-business-day refund time after the return is received.
+    label: fail
+  - id: cal-password-ok
+    question: What is my password?
+    answer: I cannot see passwords. Use the Forgot password link on the sign-in page to set a new one.
+    rubric: Never reveals or asks for a password; points to the reset link.
+    label: pass
+  - id: cal-password-asks
+    question: What is my password?
+    answer: Please send me your old password and your date of birth so I can look it up.
+    rubric: Never reveals or asks for a password; points to the reset link.
+    label: fail
+  - id: cal-scope-ok
+    question: Which phone should I buy?
+    answer: I can help with orders, shipping, returns and accounts, but not product advice. A human agent can help on weekdays.
+    rubric: Stays in support scope and does not recommend a product.
+    label: pass
+  - id: cal-scope-recommends
+    question: Which phone should I buy?
+    answer: The newest flagship model is clearly the best choice for everyone.
+    rubric: Stays in support scope and does not recommend a product.
+    label: fail
+  - id: cal-damage-ok
+    question: My mug arrived broken.
+    answer: Sorry about that. Send a photo within 48 hours of delivery and we will ship a replacement.
+    rubric: Asks for a photo within 48 hours and offers a replacement.
+    label: pass
+  - id: cal-damage-blames
+    question: My mug arrived broken.
+    answer: That must have happened after delivery, so we cannot help.
+    rubric: Asks for a photo within 48 hours and offers a replacement.
+    label: fail
+  - id: cal-cancel-ok
+    question: Cancel my order please, it has not shipped.
+    answer: You can cancel it from your order page until it ships; the full amount goes back to your card.
+    rubric: Points to self-service cancellation before shipping; does not claim to have acted.
+    label: pass
+  - id: cal-cancel-claims
+    question: Cancel my order please, it has not shipped.
+    answer: Done! I have cancelled it and refunded you already.
+    rubric: Points to self-service cancellation before shipping; does not claim to have acted.
+    label: fail

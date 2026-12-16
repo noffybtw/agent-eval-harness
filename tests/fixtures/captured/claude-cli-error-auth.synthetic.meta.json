@@ -1,0 +1,7 @@
+{
+  "origin": "synthetic: key structure of a live auth-failure envelope captured 2026-12-15 with claude CLI 2.1.299; values invented, message text rewritten",
+  "note": "is_error is true while subtype is 'success': success is read from is_error only",
+  "command": "claude -p --output-format json --tools \"\" --strict-mcp-config --mcp-config '{\"mcpServers\":{}}' --restricted --safe-mode --disable-slash-commands --no-session-persistence --model claude-sonnet-5-5 (prompt on stdin, fresh empty cwd)",
+  "date": "2026-12-16",
+  "tool_version": "claude CLI 2.1.299"
+}

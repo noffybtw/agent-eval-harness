@@ -1,0 +1,3 @@
+{"case_id": "a", "output": "x", "error": null, "judge": null, "human": null, "latency_ms": 10, "cost_usd": 0.0, "checks": [{"kind": "contains", "label": "contains: x", "passed": true, "detail": ""}]}
+{"case_id": "b", "output": "x", "error": null, "judge": null, "human": null, "latency_ms": 10, "cost_usd": 0.0, "checks": [{"kind": "contains", "label": "contains: x", "passed": true, "detail": ""}]}
+{"case_id": "c", "output": "x", "error": null, "judge": null, "human": null, "latency_ms": 10, "cost_usd": 0.0, "checks": [{"kind": "contains", "label": "contains: x", "passed": false, "detail": ""}]}

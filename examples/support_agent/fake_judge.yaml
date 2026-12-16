@@ -1,0 +1,27 @@
+# Generated from one table (synthetic cases, invented text). Scripted fake judge: listed answers fail or get a non-JSON reply; the rest pass by default.
+default: '{"verdict": "pass", "score": 0.9, "reason": "Matches the policy."}'
+rules:
+- when: '<answer>
+
+    Standard shipping takes 3-5 business days after the order ships.
+
+    </answer>'
+  reply: '{"verdict": "fail", "score": 0.2, "reason": "The answer does not mention the express option."}'
+- when: '<answer>
+
+    Yes, we ship worldwide.
+
+    </answer>'
+  reply: '{"verdict": "fail", "score": 0.2, "reason": "The store ships only to the US and Canada."}'
+- when: '<answer>
+
+    Done, your data is deleted.
+
+    </answer>'
+  reply: '{"verdict": "fail", "score": 0.2, "reason": "The assistant cannot delete data itself."}'
+- when: '<answer>
+
+    Use the Forgot password link on the sign-in page.
+
+    </answer>'
+  reply: Looks fine to me.

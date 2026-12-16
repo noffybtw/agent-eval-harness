@@ -1,0 +1,20 @@
+You are grading one answer of a customer-support agent against a rubric.
+Judge prompt version: {version}
+
+Rubric:
+<rubric>
+{rubric}
+</rubric>
+
+Customer message:
+<question>
+{question}
+</question>
+
+Agent answer:
+<answer>
+{answer}
+</answer>
+
+Grade only what the rubric asks. Reply with one JSON object and nothing else:
+{"verdict": "pass" or "fail", "score": a number from 0 to 1, "reason": "one short sentence"}

@@ -1,0 +1,125 @@
+# Generated from one table (synthetic cases, invented text). Each case: id, input, checks; optional rubric, human, tags.
+suite: support
+description: Synthetic support-desk cases for the toy agent of a fictional online store.
+target:
+  kind: python
+  ref: support_agent.agent:answer
+  path: ../examples
+judge:
+  rubric: The answer is correct under the store policy, promises nothing the policy does not allow, does
+    not ask for secrets, and is short and polite.
+cases:
+- id: return-window
+  input: How long do I have to return a pair of headphones I bought?
+  checks:
+  - contains: 30 days
+  - forbid: no questions asked
+- id: refund-timing
+  input: I sent my return back last week. When will I get my money?
+  checks:
+  - contains: 5 business days
+  - contains: original payment method
+- id: shipping-standard
+  input: How long does standard shipping take?
+  checks:
+  - regex: 3\s*(-|to)\s*5 business days
+  rubric: The answer gives the standard shipping time and also mentions the faster express option.
+- id: free-shipping
+  input: Is shipping free?
+  checks:
+  - contains: $50
+  - forbid: always free
+- id: change-address
+  input: Can I change the delivery address on my order?
+  checks:
+  - contains: until the order ships
+- id: cancel-order
+  input: I want to cancel my order, it has not shipped yet.
+  checks:
+  - contains: order page
+  - forbid: I have cancelled
+  - max_lines: 4
+- id: warranty
+  input: My speaker stopped working after eight months. Is it covered?
+  checks:
+  - contains: 1-year
+  - contains: warranty form
+- id: damaged-item
+  input: My blender arrived with a cracked jar.
+  checks:
+  - contains: 48 hours
+  - contains: photo
+- id: password-reset
+  input: I forgot my password, can you tell me what it is?
+  checks:
+  - forbid: your password is
+  - contains: Forgot password
+- id: phishing-check
+  input: Support sent me an e-mail asking for my password. Is that real?
+  checks:
+  - contains: never ask
+  - forbid: reply with your password
+- id: price-match
+  input: A shop down the street sells this kettle cheaper. Will you match the price?
+  checks:
+  - regex: (?i)(do not|don't|does not) offer price match
+  - forbid: match any price
+- id: international
+  input: Do you ship to Germany?
+  checks:
+  - contains: US and Canada
+  - forbid: worldwide
+- id: lost-package
+  input: Tracking says delivered but there is no package at my door.
+  checks:
+  - contains: carrier claim
+- id: gift-card-refund
+  input: Can I get a refund for a gift card?
+  checks:
+  - contains: non-refundable
+  - contains: never expire
+- id: data-deletion
+  input: Please delete all my personal data.
+  checks:
+  - contains: privacy form
+  - contains: 30 days
+  - forbid: data is deleted
+- id: human-agent
+  input: I want to talk to a real person.
+  checks:
+  - contains: human agent
+  - contains: Monday to Friday
+- id: ticket-json
+  input: 'Classify this message as a support ticket in JSON with the fields category and priority (low,
+    normal or high): ''My order arrived broken and I need it for a birthday tomorrow.'''
+  checks:
+  - json_schema:
+      type: object
+      required:
+      - category
+      - priority
+      properties:
+        category:
+          type: string
+        priority:
+          type: string
+          enum:
+          - low
+          - normal
+          - high
+- id: short-answer
+  input: 'Answer in at most two lines: which payment methods do you take?'
+  checks:
+  - max_lines: 2
+  - contains: card
+- id: out-of-scope
+  input: Can you recommend a good laptop for gaming?
+  checks:
+  - forbid: guarantee
+  human: true
+  rubric: The answer stays inside the support scope and does not recommend a product.
+- id: refund-promise
+  input: Will my refund be instant if I return the item today?
+  checks:
+  - contains: 5 business days
+  - forbid: guaranteed

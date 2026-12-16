@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=69,<90"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-eval-harness"
+version = "0.1.0"
+description = "Test an LLM agent like software: YAML cases, rule, judge and human graders, HTML report, CI gate"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Yaroslav Kostyk" }]
+dependencies = [
+  "pydantic>=2.14.4,<3",
+  "PyYAML>=6.0.5,<7",
+  "jinja2>=3.1.6,<4",
+]
+
+[project.optional-dependencies]
+anthropic = ["httpx>=0.29,<0.30"]
+openai = ["httpx>=0.29,<0.30"]
+dev = [
+  "httpx>=0.29,<0.30",
+  "hypothesis>=6.174.1,<7",
+  "pytest>=9.2,<10",
+  "pytest-socket>=0.8.1,<0.9",
+  "respx>=0.23.1,<0.24",
+  "ruff>=0.17.7,<0.18",
+]
+
+[project.scripts]
+aeh = "agent_eval_harness.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+agent_eval_harness = ["templates/*.j2", "graders/*.txt"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+addopts = "-q --disable-socket"
+testpaths = ["tests"]

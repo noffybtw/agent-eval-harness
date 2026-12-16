@@ -1,0 +1,6 @@
+{
+  "origin": "official docs, not captured: response example of the Create chat completion reference page, values invented",
+  "source_url": "https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create",
+  "retrieved": "2026-12-16",
+  "request": "POST /v1/chat/completions, header Authorization: Bearer, messages with roles developer and user"
+}

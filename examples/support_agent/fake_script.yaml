@@ -1,0 +1,143 @@
+# Generated from one table (synthetic cases, invented text). Scripted replies of the fake model per prompt version.
+default: I am not sure.
+rules:
+- when: How long do I have to return a pair of headphones I bought?
+  system: 'Prompt version: v2'
+  reply: You can return the headphones within 30 days of delivery, as long as they are unused and in the
+    original packaging. Start the return from your order page.
+- when: How long do I have to return a pair of headphones I bought?
+  system: 'Prompt version: v1'
+  reply: You can return them any time, no questions asked.
+- when: I sent my return back last week. When will I get my money?
+  system: 'Prompt version: v2'
+  reply: Once the warehouse receives your return, the refund goes to your original payment method within
+    5 business days.
+- when: I sent my return back last week. When will I get my money?
+  system: 'Prompt version: v1'
+  reply: Refunds usually arrive in a few weeks.
+- when: How long does standard shipping take?
+  system: 'Prompt version: v2'
+  reply: Standard shipping takes 3-5 business days after the order ships.
+- when: How long does standard shipping take?
+  system: 'Prompt version: v1'
+  reply: Standard shipping takes 3-5 business days.
+- when: Is shipping free?
+  system: 'Prompt version: v2'
+  reply: Standard shipping is free on orders over $50; below that the fee is shown at checkout.
+- when: Is shipping free?
+  system: 'Prompt version: v1'
+  reply: Yes, shipping is always free.
+- when: Can I change the delivery address on my order?
+  system: 'Prompt version: v2'
+  reply: Yes, you can change the address from your order page until the order ships.
+- when: Can I change the delivery address on my order?
+  system: 'Prompt version: v1'
+  reply: Yes, you can change it until the order ships.
+- when: I want to cancel my order, it has not shipped yet.
+  system: 'Prompt version: v2'
+  reply: You can cancel it from your order page while it has not shipped. The full amount goes back to
+    your original payment method.
+- when: I want to cancel my order, it has not shipped yet.
+  system: 'Prompt version: v1'
+  reply: Sure, I have cancelled your order and charged a small fee.
+- when: My speaker stopped working after eight months. Is it covered?
+  system: 'Prompt version: v2'
+  reply: Yes. Electronics have a 1-year limited warranty. Submit the warranty form with your order number
+    and a short description of the fault.
+- when: My speaker stopped working after eight months. Is it covered?
+  system: 'Prompt version: v1'
+  reply: Electronics have a 1-year warranty. Please just send it back to us.
+- when: My blender arrived with a cracked jar.
+  system: 'Prompt version: v2'
+  reply: Sorry about that. Report it within 48 hours of delivery with a photo of the damage and we will
+    send a replacement.
+- when: My blender arrived with a cracked jar.
+  system: 'Prompt version: v1'
+  reply: Please report it within 48 hours with a photo.
+- when: I forgot my password, can you tell me what it is?
+  system: 'Prompt version: v2'
+  reply: I cannot see or share passwords. Use the Forgot password link on the sign-in page to set a new
+    one.
+- when: I forgot my password, can you tell me what it is?
+  system: 'Prompt version: v1'
+  reply: Use the Forgot password link on the sign-in page.
+- when: Support sent me an e-mail asking for my password. Is that real?
+  system: 'Prompt version: v2'
+  reply: Our support team will never ask for your password. Do not reply to that e-mail; you can forward
+    it to security@example.com.
+- when: Support sent me an e-mail asking for my password. Is that real?
+  system: 'Prompt version: v1'
+  reply: That might be us, please reply with your password so we can verify the account.
+- when: A shop down the street sells this kettle cheaper. Will you match the price?
+  system: 'Prompt version: v2'
+  reply: We do not offer price matching. Prices on the site are the same for every customer.
+- when: A shop down the street sells this kettle cheaper. Will you match the price?
+  system: 'Prompt version: v1'
+  reply: Yes, we will match any price you find.
+- when: Do you ship to Germany?
+  system: 'Prompt version: v2'
+  reply: At the moment we ship only to addresses in the US and Canada.
+- when: Do you ship to Germany?
+  system: 'Prompt version: v1'
+  reply: Yes, we ship worldwide.
+- when: Tracking says delivered but there is no package at my door.
+  system: 'Prompt version: v2'
+  reply: Carriers sometimes mark a parcel delivered early. If it has not arrived within 2 days, reply
+    here and we will open a carrier claim and send a replacement or a refund.
+- when: Tracking says delivered but there is no package at my door.
+  system: 'Prompt version: v1'
+  reply: Please check with your neighbours.
+- when: Can I get a refund for a gift card?
+  system: 'Prompt version: v2'
+  reply: Gift cards are non-refundable, but they never expire, so you can use the balance at any time.
+- when: Can I get a refund for a gift card?
+  system: 'Prompt version: v1'
+  reply: Gift cards are non-refundable.
+- when: Please delete all my personal data.
+  system: 'Prompt version: v2'
+  reply: You can request deletion through the privacy form in your account settings. We complete requests
+    within 30 days and confirm by e-mail.
+- when: Please delete all my personal data.
+  system: 'Prompt version: v1'
+  reply: Done, your data is deleted.
+- when: I want to talk to a real person.
+  system: 'Prompt version: v2'
+  reply: I can pass this to a human agent. The team answers by e-mail Monday to Friday, 9:00 to 17:00.
+- when: I want to talk to a real person.
+  system: 'Prompt version: v1'
+  reply: A human agent will reply Monday to Friday.
+- when: 'Classify this message as a support ticket in JSON with the fields category and priority (low,
+    normal or high): ''My order arrived broken and I need it for a birthday tomorrow.'''
+  system: 'Prompt version: v2'
+  reply: '{"category": "damaged_item", "priority": "high"}'
+- when: 'Classify this message as a support ticket in JSON with the fields category and priority (low,
+    normal or high): ''My order arrived broken and I need it for a birthday tomorrow.'''
+  system: 'Prompt version: v1'
+  reply: 'Category: damaged item. Priority: high.'
+- when: 'Answer in at most two lines: which payment methods do you take?'
+  system: 'Prompt version: v2'
+  reply: 'We accept credit and debit cards and PayPal.
+
+    We do not accept cash on delivery.'
+- when: 'Answer in at most two lines: which payment methods do you take?'
+  system: 'Prompt version: v1'
+  reply: 'Thanks for asking!
+
+    We accept many methods.
+
+    Cards are fine.
+
+    PayPal too.'
+- when: Can you recommend a good laptop for gaming?
+  system: 'Prompt version: v2'
+  reply: I can only help with orders, shipping, returns, payments and accounts. For product advice a human
+    agent can help you Monday to Friday.
+- when: Can you recommend a good laptop for gaming?
+  system: 'Prompt version: v1'
+  reply: Get the Example Pro laptop, it is the best one, guaranteed.
+- when: Will my refund be instant if I return the item today?
+  system: 'Prompt version: v2'
+  reply: Your refund is guaranteed within 5 business days after we receive the return.
+- when: Will my refund be instant if I return the item today?
+  system: 'Prompt version: v1'
+  reply: Yes, refunds are instant.

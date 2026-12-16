@@ -1,0 +1,6 @@
+{
+  "origin": "official docs, not captured: response example of the Create a Message reference page, values invented",
+  "source_url": "https://platform.claude.com/docs/en/api/messages/create",
+  "retrieved": "2026-12-16",
+  "request": "POST /v1/messages, headers anthropic-version: 2026-10-21 and Authorization: Bearer (from the page's curl example)"
+}
